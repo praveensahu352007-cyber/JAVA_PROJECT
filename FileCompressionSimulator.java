@@ -1,17 +1,14 @@
 // ============================================================
 //  File Compression Simulator - Using Core Java & OOP Concepts
-//  Student Reg No: RU-100-01-00012
+//  Student Reg No: RU-25-11004
 //  Course: Object Oriented Programming with Java
 //  Session: 2025-26
-//  Guide: Mr. Santanu Sasmal, IBM SME & Expert
+//  Guide: Mr.Ashish Shivhare
 // ============================================================
 
 import java.util.*;
 
-// ─────────────────────────────────────────────────────────────
-// BASE CLASS: Compressor
-// Defines common attributes and default compression behaviour
-// ─────────────────────────────────────────────────────────────
+
 abstract class Compressor {
 
     protected String algorithmName;
@@ -51,11 +48,7 @@ abstract class Compressor {
 }
 
 
-// ─────────────────────────────────────────────────────────────
-// SUBCLASS 1: RLECompressor (Run-Length Encoding)
-// Best for data with repeated consecutive characters
-// e.g. "AAABBBCC" → "3A3B2C"
-// ─────────────────────────────────────────────────────────────
+
 class RLECompressor extends Compressor {
 
     public RLECompressor(String inputData) {
@@ -92,11 +85,7 @@ class RLECompressor extends Compressor {
 }
 
 
-// ─────────────────────────────────────────────────────────────
-// SUBCLASS 2: HuffmanCompressor (Huffman Coding Simulation)
-// Assigns shorter codes to more frequent characters
-// Simulates frequency analysis and encoding output
-// ─────────────────────────────────────────────────────────────
+
 class HuffmanCompressor extends Compressor {
 
     public HuffmanCompressor(String inputData) {
@@ -149,11 +138,7 @@ class HuffmanCompressor extends Compressor {
 }
 
 
-// ─────────────────────────────────────────────────────────────
-// SUBCLASS 3: KeywordCompressor (Dictionary / Keyword Encoding)
-// Replaces common words with short tokens to save space
-// e.g. "the" → "#1", "and" → "#2"
-// ─────────────────────────────────────────────────────────────
+
 class KeywordCompressor extends Compressor {
 
     // Dictionary of common words mapped to short codes
@@ -205,11 +190,7 @@ class KeywordCompressor extends Compressor {
 }
 
 
-// ─────────────────────────────────────────────────────────────
-// MAIN CLASS: FileCompressionSimulator
-// Demonstrates polymorphism — all compressors used via
-// the base Compressor reference
-// ─────────────────────────────────────────────────────────────
+
 public class FileCompressionSimulator {
 
     public static void main(String[] args) {
