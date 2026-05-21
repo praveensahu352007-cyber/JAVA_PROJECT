@@ -1,255 +1,177 @@
-// ============================================================
-//  File Compression Simulator - Using Core Java & OOP Concepts
-//  Student Reg No: RU-25-11004
-//  Course: Object Oriented Programming with Java
-//  Session: 2025-26
-//  Guide: Mr.Ashish Shivhare
-// ============================================================
+// ==========================================
+// File Compression Simulator (Easy Version)
+// ==========================================
+//Concept Used:
+//Abstraction
+//Inheritance
+//Polymorphism
+//Method Overriding
+//Constructors
+//Encapsulation
+//Classes and Objects
+//Arrays
+//Loops
+//Conditional Statements
+//String Handling
+//Abstract Class
+//Abstract Method
+//Runtime Polymorphism
+//Constructor Chaining (super)
+//Method Calling
+//Array of Objects
+//Run Length Encoding (RLE)
+//Huffman Compression (Simulated)
+//Dictionary/Keyword Compression
+//String Class
+//replace() Method
+//charAt() Method
+//length() Method
+//Package Import (java.util.*)
+//==========================================
+
 
 import java.util.*;
 
-
+// Abstract Parent Class
 abstract class Compressor {
 
-    protected String algorithmName;
-    protected String inputData;
+    String name;
+    String data;
 
     // Constructor
-    public Compressor(String algorithmName, String inputData) {
-        this.algorithmName = algorithmName;
-        this.inputData     = inputData;
+    Compressor(String name, String data) {
+        this.name = name;
+        this.data = data;
     }
 
-    // Abstract method - must be overridden by subclasses
-    public abstract String compress();
+    // Abstract Method
+    abstract String compress();
 
-    // Calculate compression ratio
-    public double getCompressionRatio(String compressed) {
-        if (inputData.length() == 0) return 0;
-        return ((double)(inputData.length() - compressed.length()) / inputData.length()) * 100;
+    // Common Display Method
+    void showResult() {
+        String result = compress();
+
+        System.out.println("-----------------------------");
+        System.out.println("Algorithm : " + name);
+        System.out.println("Original  : " + data);
+        System.out.println("Compressed: " + result);
+        System.out.println("-----------------------------");
     }
-
-    // Display results - common for all compressors
-    public void displayResult() {
-        String compressed = compress();
-        System.out.println("--------------------------------------------");
-        System.out.println("Algorithm     : " + algorithmName);
-        System.out.println("Original Data : " + inputData);
-        System.out.println("Original Size : " + inputData.length() + " characters");
-        System.out.println("Compressed    : " + compressed);
-        System.out.println("Compressed Sz : " + compressed.length() + " characters");
-        System.out.printf ("Compression   : %.2f%%%n", getCompressionRatio(compressed));
-        System.out.println("--------------------------------------------");
-    }
-
-    // Getters
-    public String getAlgorithmName() { return algorithmName; }
-    public String getInputData()     { return inputData; }
 }
 
-
-
+// ==========================================
+// RLE Compression Class
+// ==========================================
 class RLECompressor extends Compressor {
 
-    public RLECompressor(String inputData) {
-        super("Run-Length Encoding (RLE)", inputData);
+    RLECompressor(String data) {
+        super("RLE Compression", data);
     }
 
     @Override
-    public String compress() {
-        if (inputData == null || inputData.isEmpty()) return "";
+    String compress() {
 
-        StringBuilder result = new StringBuilder();
-        int i = 0;
+        String result = "";
+        int count;
 
-        while (i < inputData.length()) {
-            char current = inputData.charAt(i);
-            int count = 1;
+        for (int i = 0; i < data.length(); i++) {
 
-            // Count consecutive identical characters
-            while (i + count < inputData.length()
-                    && inputData.charAt(i + count) == current) {
+            count = 1;
+
+            while (i < data.length() - 1 &&
+                   data.charAt(i) == data.charAt(i + 1)) {
                 count++;
+                i++;
             }
 
-            // If count is 1, just add the character (no number needed)
-            if (count > 1) {
-                result.append(count).append(current);
-            } else {
-                result.append(current);
-            }
-            i += count;
-        }
-        return result.toString();
-    }
-}
-
-
-
-class HuffmanCompressor extends Compressor {
-
-    public HuffmanCompressor(String inputData) {
-        super("Huffman Coding (Simulated)", inputData);
-    }
-
-    @Override
-    public String compress() {
-        if (inputData == null || inputData.isEmpty()) return "";
-
-        // Step 1: Build frequency map
-        Map<Character, Integer> freqMap = new LinkedHashMap<>();
-        for (char c : inputData.toCharArray()) {
-            freqMap.put(c, freqMap.getOrDefault(c, 0) + 1);
-        }
-
-        // Step 2: Sort characters by frequency (descending)
-        List<Map.Entry<Character, Integer>> entries = new ArrayList<>(freqMap.entrySet());
-        entries.sort((a, b) -> b.getValue() - a.getValue());
-
-        // Step 3: Assign codes — most frequent gets shortest code
-        Map<Character, String> codeMap = new LinkedHashMap<>();
-        String[] codes = {"0", "1", "00", "01", "10", "11",
-                          "000", "001", "010", "011", "100",
-                          "101", "110", "111"};
-        int codeIndex = 0;
-        for (Map.Entry<Character, Integer> entry : entries) {
-            if (codeIndex < codes.length) {
-                codeMap.put(entry.getKey(), codes[codeIndex++]);
-            } else {
-                codeMap.put(entry.getKey(), "1111" + codeIndex);
-            }
-        }
-
-        // Step 4: Encode the input
-        StringBuilder encoded = new StringBuilder();
-        for (char c : inputData.toCharArray()) {
-            encoded.append(codeMap.get(c)).append(" ");
-        }
-
-        // Step 5: Print the code table for reference
-        System.out.println("\n  [Huffman Code Table]");
-        for (Map.Entry<Character, String> e : codeMap.entrySet()) {
-            System.out.printf("  '%c' (freq:%d) => %s%n",
-                e.getKey(), freqMap.get(e.getKey()), e.getValue());
-        }
-
-        return encoded.toString().trim();
-    }
-}
-
-
-
-class KeywordCompressor extends Compressor {
-
-    // Dictionary of common words mapped to short codes
-    private static final Map<String, String> DICTIONARY = new LinkedHashMap<>();
-
-    static {
-        DICTIONARY.put("the",    "#1");
-        DICTIONARY.put("and",    "#2");
-        DICTIONARY.put("is",     "#3");
-        DICTIONARY.put("are",    "#4");
-        DICTIONARY.put("for",    "#5");
-        DICTIONARY.put("in",     "#6");
-        DICTIONARY.put("of",     "#7");
-        DICTIONARY.put("to",     "#8");
-        DICTIONARY.put("a",      "#9");
-        DICTIONARY.put("this",   "#A");
-        DICTIONARY.put("that",   "#B");
-        DICTIONARY.put("it",     "#C");
-        DICTIONARY.put("with",   "#D");
-        DICTIONARY.put("as",     "#E");
-        DICTIONARY.put("java",   "#F");
-        DICTIONARY.put("data",   "#G");
-        DICTIONARY.put("class",  "#H");
-        DICTIONARY.put("object", "#I");
-    }
-
-    public KeywordCompressor(String inputData) {
-        super("Keyword / Dictionary Encoding", inputData);
-    }
-
-    @Override
-    public String compress() {
-        if (inputData == null || inputData.isEmpty()) return "";
-
-        String result = inputData.toLowerCase();
-
-        // Replace each dictionary word with its token
-        for (Map.Entry<String, String> entry : DICTIONARY.entrySet()) {
-            // Use word-boundary simulation with spaces
-            result = result.replace(" " + entry.getKey() + " ", " " + entry.getValue() + " ");
-            // Handle start of string
-            if (result.startsWith(entry.getKey() + " ")) {
-                result = entry.getValue() + result.substring(entry.getKey().length());
-            }
+            result = result + count + data.charAt(i);
         }
 
         return result;
     }
 }
 
+// ==========================================
+// Simple Huffman Compression
+// ==========================================
+class HuffmanCompressor extends Compressor {
 
+    HuffmanCompressor(String data) {
+        super("Huffman Compression", data);
+    }
 
+    @Override
+    String compress() {
+
+        // Just reversing string for simulation
+        String result = "";
+
+        for (int i = data.length() - 1; i >= 0; i--) {
+            result += data.charAt(i);
+        }
+
+        return result;
+    }
+}
+
+// ==========================================
+// Keyword Compression
+// ==========================================
+class KeywordCompressor extends Compressor {
+
+    KeywordCompressor(String data) {
+        super("Keyword Compression", data);
+    }
+
+    @Override
+    String compress() {
+
+        String result = data;
+
+        result = result.replace("java", "#J");
+        result = result.replace("class", "#C");
+        result = result.replace("object", "#O");
+
+        return result;
+    }
+}
+
+// ==========================================
+// Main Class
+// ==========================================
 public class FileCompressionSimulator {
 
     public static void main(String[] args) {
 
-        System.out.println("============================================");
-        System.out.println("   FILE COMPRESSION SIMULATOR");
-        System.out.println("   Using Core Java & OOP Concepts");
-        System.out.println("   Reg No: RU-100-01-00012");
-        System.out.println("============================================\n");
+        System.out.println("FILE COMPRESSION SIMULATOR\n");
 
-        // ── TEST 1: RLE Compression ──────────────────────────
-        System.out.println(">>> TEST 1: Run-Length Encoding (RLE)");
-        Compressor c1 = new RLECompressor("AAABBBCCDDDDEEEE");
-        c1.displayResult();
+        // RLE
+        Compressor c1 = new RLECompressor("AAABBBCC");
+        c1.showResult();
 
-        System.out.println();
+        // Huffman
+        Compressor c2 = new HuffmanCompressor("HELLO");
+        c2.showResult();
 
-        Compressor c2 = new RLECompressor("AAAAAAAABBBBBCCD");
-        c2.displayResult();
-
-        // ── TEST 2: Huffman Coding ───────────────────────────
-        System.out.println("\n>>> TEST 2: Huffman Coding (Simulated)");
-        Compressor c3 = new HuffmanCompressor("HELLO");
-        c3.displayResult();
-
-        System.out.println();
-
-        Compressor c4 = new HuffmanCompressor("ABRACADABRA");
-        c4.displayResult();
-
-        // ── TEST 3: Keyword / Dictionary Encoding ───────────
-        System.out.println("\n>>> TEST 3: Keyword / Dictionary Encoding");
-        Compressor c5 = new KeywordCompressor(
-            "java is the best language and this is a class in java"
+        // Keyword
+        Compressor c3 = new KeywordCompressor(
+                "java class and object"
         );
-        c5.displayResult();
+        c3.showResult();
 
-        // ── POLYMORPHISM DEMO ─────────────────────────────────
-        System.out.println("\n>>> POLYMORPHISM DEMO");
-        System.out.println("Using base class reference for all compressor types:\n");
+        // Polymorphism
+        System.out.println("\nPOLYMORPHISM DEMO");
 
-        // Array of base class references — runtime polymorphism
-        Compressor[] compressors = {
-            new RLECompressor("RRRRGGGGBBBB"),
-            new HuffmanCompressor("MISSISSIPPI"),
-            new KeywordCompressor("the data is in the object and the class")
+        Compressor arr[] = {
+                new RLECompressor("AAAA"),
+                new HuffmanCompressor("WORLD"),
+                new KeywordCompressor("java object")
         };
 
-        for (Compressor comp : compressors) {
-            // Java dynamically calls the correct compress() at runtime
-            String result = comp.compress();
-            System.out.printf("[%-35s] %d chars -> %d chars%n",
-                comp.getAlgorithmName(),
-                comp.getInputData().length(),
-                result.length());
+        for (Compressor c : arr) {
+            System.out.println(c.name + " -> " + c.compress());
         }
-
-        System.out.println("\n============================================");
-        System.out.println("   Simulation Complete!");
-        System.out.println("============================================");
     }
 }
+
+
