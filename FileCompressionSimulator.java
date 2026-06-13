@@ -1,177 +1,104 @@
-// ==========================================
-// File Compression Simulator (Easy Version)
-// ==========================================
-//Concept Used:
-//Abstraction
-//Inheritance
-//Polymorphism
-//Method Overriding
-//Constructors
-//Encapsulation
-//Classes and Objects
-//Arrays
-//Loops
-//Conditional Statements
-//String Handling
-//Abstract Class
-//Abstract Method
-//Runtime Polymorphism
-//Constructor Chaining (super)
-//Method Calling
-//Array of Objects
-//Run Length Encoding (RLE)
-//Huffman Compression (Simulated)
-//Dictionary/Keyword Compression
-//String Class
-//replace() Method
-//charAt() Method
-//length() Method
-//Package Import (java.util.*)
-//==========================================
+import java.util.Scanner;
 
+class Vehicle {
+    String vehicleNumber;
+    String brand;
+    int rentPerDay;
 
-import java.util.*;
-
-// Abstract Parent Class
-abstract class Compressor {
-
-    String name;
-    String data;
-
-    // Constructor
-    Compressor(String name, String data) {
-        this.name = name;
-        this.data = data;
+    Vehicle(String vehicleNumber, String brand, int rentPerDay) {
+        this.vehicleNumber = vehicleNumber;
+        this.brand = brand;
+        this.rentPerDay = rentPerDay;
     }
 
-    // Abstract Method
-    abstract String compress();
+    int calculateRent(int days) {
+        return rentPerDay * days;
+    }
 
-    // Common Display Method
-    void showResult() {
-        String result = compress();
-
-        System.out.println("-----------------------------");
-        System.out.println("Algorithm : " + name);
-        System.out.println("Original  : " + data);
-        System.out.println("Compressed: " + result);
-        System.out.println("-----------------------------");
+    void display() {
+        System.out.println("Vehicle Number: " + vehicleNumber);
+        System.out.println("Brand: " + brand);
+        System.out.println("Rent Per Day: " + rentPerDay);
     }
 }
 
-// ==========================================
-// RLE Compression Class
-// ==========================================
-class RLECompressor extends Compressor {
+class Car extends Vehicle {
 
-    RLECompressor(String data) {
-        super("RLE Compression", data);
+    Car(String vehicleNumber, String brand, int rentPerDay) {
+        super(vehicleNumber, brand, rentPerDay);
     }
 
     @Override
-    String compress() {
-
-        String result = "";
-        int count;
-
-        for (int i = 0; i < data.length(); i++) {
-
-            count = 1;
-
-            while (i < data.length() - 1 &&
-                   data.charAt(i) == data.charAt(i + 1)) {
-                count++;
-                i++;
-            }
-
-            result = result + count + data.charAt(i);
-        }
-
-        return result;
+    int calculateRent(int days) {
+        return rentPerDay * days + 500;   // Extra charge for car
     }
 }
 
-// ==========================================
-// Simple Huffman Compression
-// ==========================================
-class HuffmanCompressor extends Compressor {
+class Bike extends Vehicle {
 
-    HuffmanCompressor(String data) {
-        super("Huffman Compression", data);
+    Bike(String vehicleNumber, String brand, int rentPerDay) {
+        super(vehicleNumber, brand, rentPerDay);
     }
 
     @Override
-    String compress() {
-
-        // Just reversing string for simulation
-        String result = "";
-
-        for (int i = data.length() - 1; i >= 0; i--) {
-            result += data.charAt(i);
-        }
-
-        return result;
+    int calculateRent(int days) {
+        return rentPerDay * days;   // Normal bike rent
     }
 }
 
-// ==========================================
-// Keyword Compression
-// ==========================================
-class KeywordCompressor extends Compressor {
-
-    KeywordCompressor(String data) {
-        super("Keyword Compression", data);
-    }
-
-    @Override
-    String compress() {
-
-        String result = data;
-
-        result = result.replace("java", "#J");
-        result = result.replace("class", "#C");
-        result = result.replace("object", "#O");
-
-        return result;
-    }
-}
-
-// ==========================================
-// Main Class
-// ==========================================
-public class FileCompressionSimulator {
+public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("FILE COMPRESSION SIMULATOR\n");
+        Scanner sc = new Scanner(System.in);
 
-        // RLE
-        Compressor c1 = new RLECompressor("AAABBBCC");
-        c1.showResult();
+        System.out.print("Enter number of vehicles: ");
+        int n = sc.nextInt();
 
-        // Huffman
-        Compressor c2 = new HuffmanCompressor("HELLO");
-        c2.showResult();
+        Vehicle[] vehicles = new Vehicle[n];
 
-        // Keyword
-        Compressor c3 = new KeywordCompressor(
-                "java class and object"
-        );
-        c3.showResult();
+        for (int i = 0; i < n; i++) {
 
-        // Polymorphism
-        System.out.println("\nPOLYMORPHISM DEMO");
+            System.out.println("\nVehicle " + (i + 1));
 
-        Compressor arr[] = {
-                new RLECompressor("AAAA"),
-                new HuffmanCompressor("WORLD"),
-                new KeywordCompressor("java object")
-        };
+            System.out.print("Enter vehicle type (Car/Bike): ");
+            String type = sc.next();
 
-        for (Compressor c : arr) {
-            System.out.println(c.name + " -> " + c.compress());
+            System.out.print("Enter vehicle number: ");
+            String number = sc.next();
+
+            System.out.print("Enter brand: ");
+            String brand = sc.next();
+
+            System.out.print("Enter rent per day: ");
+            int rent = sc.nextInt();
+
+            if (type.equalsIgnoreCase("Car")) {
+                vehicles[i] = new Car(number, brand, rent);
+            } else if (type.equalsIgnoreCase("Bike")) {
+                vehicles[i] = new Bike(number, brand, rent);
+            } else {
+                System.out.println("Invalid vehicle type!");
+                i--; // Retry this vehicle
+            }
         }
+
+        System.out.print("\nEnter number of rental days: ");
+        int days = sc.nextInt();
+
+        System.out.println("\n----- Rental Details -----");
+
+        for (Vehicle v : vehicles) {
+
+            v.display();
+
+            // Runtime Polymorphism
+            System.out.println("Total Rent for " + days +
+                    " days: " + v.calculateRent(days));
+
+            System.out.println("------------------------");
+        }
+
+        sc.close();
     }
 }
-
-
